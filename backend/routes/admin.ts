@@ -22,7 +22,7 @@ export function adminRoutes(deps: AppDeps): Router {
     const cfg = await cfgOf(unit);
     const desc = deps.notifier.describe(unit);
     if (desc.problem) throw new HttpError(409, 'notify_not_configured', `Notificação não configurada: ${desc.problem}`);
-    const outcome = await deps.notifier.sendTest(unit, 'mensagem de teste do sistema de alertas — pode ignorar');
+    const outcome = await deps.notifier.sendTest(unit, 'Mensagem de teste do AlertaHosp. Se chegou até você, os alertas por WhatsApp estão funcionando!');
     await insertNotification(db, {
       unitId: cfg.id, channel: 'whatsapp', kind: 'test', status: outcome.ok ? 'sent' : 'failed',
       recipientMasked: desc.recipientsMasked.join(','), template: desc.template, payload: { result: { recipients: outcome.results } },

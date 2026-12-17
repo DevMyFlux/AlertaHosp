@@ -11,7 +11,7 @@
 //   2. Configurações do projeto > Propriedades do script > adicione:
 //        CRON_CHECK_URL = https://<seu-dominio>/api/cron-check            (HCN)
 //                         https://<seu-dominio>/api/cron-check?hospital=HMB (HMB)
-//        CRON_SECRET    = o mesmo valor de CRON_SECRET (HCN) / CRON_SECRET_HMB (HMB) na Vercel
+//        CRON_SECRET    = o mesmo valor de CRON_SECRET (HCN) / CRON_SECRET_HMB (HMB) no Cloud Run
 //   3. Gatilhos > Adicionar gatilho > função pingCronCheck > baseado em tempo >
 //      a cada 15 minutos.
 //

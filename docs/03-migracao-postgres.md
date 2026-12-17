@@ -28,7 +28,7 @@ Use no banco um usuário só com acesso a este schema (não o administrador). A 
 ## Roteiro de migração (cada passo é reversível até o 6)
 
 1. **Backup** — tag `v1-final` (código) e `backups/2026-10-07-antes-da-atualizacao/` (CSV das duas planilhas + `/api/alert-history` dos dois hospitais; ignorado pelo Git). A planilha original **não é alterada** em nenhum passo.
-2. **Provisionar o banco** e preencher `DATABASE_URL` em `.env.local` (local) e na Vercel — **antes de publicar na `main`**: sem ela o painel e o ciclo respondem 503 e os alertas automáticos param.
+2. **Provisionar o banco** e preencher `DATABASE_URL` em `.env.local` (local) e no Cloud Run — **antes de publicar na `main`**: sem ela o painel e o ciclo respondem 503 e os alertas automáticos param.
 3. **Criar a estrutura**: `npm run db:migrate` (idempotente: aplica migrations e o seed de unidades/setores/faixas/regras).
 4. **Carregar o histórico** por unidade — telemetria + alertas da V1, com relatório de reconciliação:
    ```bash
@@ -47,7 +47,7 @@ Use no banco um usuário só com acesso a este schema (não o administrador). A 
    As 8 linhas suspeitas são o reinício de 24/09 (excedentes de 114 mil a 790 mil kWh em um único intervalo de 15 min): ficam gravadas para
    auditoria, marcadas `suspect`, **fora dos totais e dos relatórios**. A diferença de centavos entre origem e banco é
    arredondamento para 2 casas do `numeric`.
-6. **Modo sombra** — com `SHADOW_MODE=true` na Vercel (no ambiente em que for publicar): o motor novo avalia, grava
+6. **Modo sombra** — com `SHADOW_MODE=true` no Cloud Run (no ambiente em que for publicar): o motor novo avalia, grava
    alertas e notificações (`suppressed`/`shadow_mode`) mas **não envia**. Compare por alguns dias com o que o motor antigo
    enviou (`/#/HCN/configuracoes` lista as notificações; `npm run replay` dá a expectativa).
 7. **Virada** — troque o gatilho do Apps Script para `apps-script/Trigger.gs` apontando para o deploy novo (o endpoint
@@ -58,7 +58,7 @@ Use no banco um usuário só com acesso a este schema (não o administrador). A 
 9. **Só depois** de uma semana estável: remover o motor antigo/abas `EstadoAlertas` (hoje já não são lidas pelo sistema).
 
 ### Rollback
-Antes do passo 7: não houve efeito em produção. Depois: voltar o deploy da Vercel para o commit anterior (`v1-final`) —
+Antes do passo 7: não houve efeito em produção. Depois: direcionar o tráfego do Cloud Run para a revisão anterior (ou refazer o deploy do commit anterior) (`v1-final`) —
 a planilha e o gatilho continuam como eram; o banco novo fica intacto. Dados gravados no PostgreSQL nunca são apagados por código.
 
 ## Origem dos dados (hoje e depois)

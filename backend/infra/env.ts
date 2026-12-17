@@ -2,7 +2,7 @@
 // ambiente do backend. Valida uma vez, nunca loga valores e nunca devolve
 // segredos em respostas HTTP.
 //
-// Compatibilidade: os nomes de variável já configurados na Vercel (HCN sem
+// Compatibilidade: os nomes de variável já configurados em produção (HCN sem
 // sufixo; HMB com sufixo _HMB) continuam valendo — nada precisa ser renomeado.
 
 import { UNIT_CODES, type UnitCode } from '../../core/units.js';
@@ -36,6 +36,8 @@ export interface AppEnv {
   databaseSsl: 'default' | 'require' | 'no-verify' | 'disable';
   vonage: VonageCredentials | null;
   units: Record<UnitCode, UnitNotifyConfig>;
+  /** se definido, a mensagem de TESTE vai só para estes números (os alertas reais não mudam) */
+  testPhones?: string[];
   /** senha de acesso da equipe ao painel (opcional); habilita login e ações administrativas */
   accessPassword: string | null;
   sessionSecret: string | null;
@@ -54,7 +56,7 @@ const UNIT_TEMPLATES: Record<UnitCode, { name: string; smsFallback: boolean }> =
  * Identificadores públicos da WABA do HCN que a V1 trazia embutidos no código.
  * Não são credenciais nem dados pessoais; ficam aqui como padrão do HCN para o
  * envio não quebrar caso as variáveis ainda não estejam configuradas — o ideal é
- * configurá-las na Vercel e remover este bloco. (O destinatário NÃO tem padrão:
+ * configurá-las no Cloud Run e remover este bloco. (O destinatário NÃO tem padrão:
  * telefone é dado pessoal e só vem de ALERT_PHONE_NUMBERS.)
  */
 const LEGACY_DEFAULTS: Partial<Record<UnitCode, { from: string; templateNamespace: string }>> = {
@@ -109,6 +111,7 @@ export function loadAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
     databaseSsl: ['default', 'require', 'no-verify', 'disable'].includes(ssl) ? ssl : 'default',
     vonage,
     units,
+    testPhones: parsePhones(env.ALERT_TEST_PHONE ?? null),
     accessPassword: env.APP_ACCESS_PASSWORD?.trim() || null,
     sessionSecret: env.SESSION_SECRET?.trim() || null,
     shadowMode: env.SHADOW_MODE === 'true' || env.SHADOW_MODE === '1',

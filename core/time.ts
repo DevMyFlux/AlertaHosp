@@ -2,7 +2,7 @@
 //
 // A telemetria chega com `E3TimeStamp` em horário local do hospital, sem
 // offset ("2026-09-24 16:45:00"). A V1 interpretava isso no fuso do processo
-// (UTC na Vercel, local no navegador). Aqui o fuso é sempre explícito.
+// (UTC no Cloud Run, local no navegador). Aqui o fuso é sempre explícito.
 
 export type DayType = 'weekday' | 'weekend';
 

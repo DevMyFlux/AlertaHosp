@@ -7,7 +7,7 @@
 | S1 | `POST /api/notify` aberto: qualquer pessoa mandava WhatsApp/SMS para qualquer número com as credenciais da empresa | **Removido.** A única ação que envia mensagem fora do ciclo é o teste administrativo: exige senha configurada **e** sessão, 5 chamadas/10 min, registra auditoria |
 | S2 | `POST /api/chat` aberto (chave Gemini) | **Removido** (e o SDK/`GEMINI_API_KEY`) |
 | S3 | `GET /api/alert-history` público | Leitura do painel protegida por sessão quando `APP_ACCESS_PASSWORD` está definida (hoje opcional para não travar quem usa sem login — **defina-a em produção**) |
-| S4 | Segredo do HCN commitado em `apps-script/Code.gs` | Arquivo removido; `Trigger.gs` lê o segredo das Propriedades do script. **O segredo antigo continua no histórico do Git → rotacione** (nova `CRON_SECRET` na Vercel + Propriedade do script) |
+| S4 | Segredo do HCN commitado em `apps-script/Code.gs` | Arquivo removido; `Trigger.gs` lê o segredo das Propriedades do script. **O segredo antigo continua no histórico do Git → rotacione** (nova `CRON_SECRET` no Cloud Run + Propriedade do script) |
 | S5 | Segredo em `?secret=` e comparação simples | Só `Authorization: Bearer`; comparação em tempo constante; `?secret=` retorna 401 (teste) |
 | S6 | Telefone, remetente e namespace embutidos no código | Telefone: **nenhum padrão**, só `ALERT_PHONE_NUMBERS[_HMB]`. Remetente/namespace do HCN (identificadores públicos da WABA) ficam num bloco único e documentado em `backend/infra/env.ts` |
 | S7 | Chave privada da Vonage no `localStorage`/corpo da requisição | **Removido**: credenciais só no servidor |
@@ -16,14 +16,14 @@
 | S10 | `Downloads/AlarmeHp/` com cópias de `.env` dentro do projeto | Não removido (não é meu): **apague/mova** |
 | S11 | Login `sa` do SQL Server em texto plano no `alerta.py` do HCN (máquina do hospital, fora deste repo) | Fora do escopo do código; criar usuário somente-leitura, como já recomendado no README do HMB |
 
-Outras proteções novas: headers de segurança + CSP no `vercel.json`; validação estrita de unidade/datas/enums em toda rota
+Outras proteções novas: headers de segurança + CSP (estavam no `vercel.json`, que o Cloud Run não lê; `backend/http/security.ts` aplica só `nosniff`, `X-Frame-Options`, `Referrer-Policy` e `Cache-Control`. **CSP, HSTS e `Permissions-Policy` não estão ativos hoje** — pendência: levá-los para o middleware); validação estrita de unidade/datas/enums em toda rota
 (unidade desconhecida é **400**, nunca "cai" em outro hospital); cookie de sessão `HttpOnly; SameSite=Strict; Secure`;
 limite de tentativas de login (bloqueia só falhas); erros 500 sem detalhes internos (só `requestId`); logs com redação de
 senha/token/chave/cookie/connection string e telefones mascarados; SQL 100% parametrizado; webhook da Vonage com verificação de assinatura
 (`VONAGE_SIGNATURE_SECRET`) e limite de taxa.
 `npm audit`: restam 2 avisos moderados em `exceljs → uuid` (afetam apenas `uuid` v3/v5/v6 com buffer; `exceljs` usa v4) — não explorável aqui.
 
-⚠️ **Não faça `vercel deploy` por esta pasta**: `.vercel/project.json` aponta para outro projeto (`alertass_v2`, rootDirectory `Downloads/AlarmeHp`).
+⚠️ A hospedagem é o Cloud Run. Não publique por outro caminho que não seja o push na `main`. O `.vercel/` local é resto do estado anterior e aponta para outro projeto.
 Publique por Git (push na `main`).
 
 ## QA — cenários pedidos × testes (`npm test`: 151 testes, ~1 min)

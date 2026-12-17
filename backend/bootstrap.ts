@@ -23,6 +23,6 @@ export function buildDeps(overrides: { db?: Db | null; env?: AppEnv; now?: () =>
     notifier: new VonageNotifier(env, log),
     log,
     now: overrides.now ?? (() => new Date()),
-    version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? process.env.npm_package_version ?? 'dev',
+    version: process.env.K_REVISION ?? process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? process.env.npm_package_version ?? 'dev',
   };
 }

@@ -1,4 +1,4 @@
-// Servidor para desenvolvimento local e para hospedagem própria (a Vercel usa api/index.ts).
+// Servidor para desenvolvimento local e para produção no Cloud Run (a Vercel usava api/index.ts).
 //
 //   npm run dev     → API + Vite com HMR. Sem DATABASE_URL, usa um PostgreSQL local em WASM
 //                     (PGlite, fora da pasta do projeto) — rode `npm run dev:seed` para carregá-lo com

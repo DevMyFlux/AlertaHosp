@@ -12,7 +12,7 @@ import { systemRoutes } from './routes/system.js';
 export function createApp(deps: AppDeps): express.Express {
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1); // atrás da Vercel: IP real para o limite de tentativas
+  app.set('trust proxy', 1); // atrás do proxy do Cloud Run: IP real para o limite de tentativas
   app.use(baseMiddleware());
 
   // O corpo JSON é lido por rota, com limite próprio (ver cada router).

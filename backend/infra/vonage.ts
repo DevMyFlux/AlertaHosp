@@ -140,9 +140,30 @@ export class VonageNotifier implements Notifier {
   }
 
   async sendTest(unitCode: UnitCode, text: string): Promise<SendOutcome> {
-    return this.sendDigest({
+    const now = new Date();
+    const br = (options: Intl.DateTimeFormatOptions) => now.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', ...options });
+    const when = `${br({ weekday: 'long' })}, ${br({ day: '2-digit', month: '2-digit' })} às ${br({ hour: '2-digit', minute: '2-digit' })}`;
+
+    // Com ALERT_TEST_PHONE, o teste não incomoda a lista de alertas nem gasta SMS.
+    const cfg = this.env.units[unitCode];
+    const testPhones = this.env.testPhones ?? [];
+    const target = testPhones.length
+      ? new VonageNotifier({ ...this.env, units: { ...this.env.units, [unitCode]: { ...cfg, phones: testPhones, smsFallback: false } } }, this.log, this.factory)
+      : this;
+
+    return target.sendDigest({
       unitCode,
-      params: ['TESTE', `${unitCode} - TESTE`, '0%', '0 kWh', 'R$ 0,00', 'R$ 0,00', 'mensagem de teste', text, 'nenhuma ação necessária'],
+      params: [
+        when,
+        `${unitCode} - ✅ TESTE DO SISTEMA`,
+        '0%',
+        '0 kWh',
+        'R$ 0,00',
+        'R$ 0,00',
+        'nenhuma: esta é apenas uma verificação',
+        `🧪 ${text}`,
+        'Nenhuma ação necessária. Equipe Carbono Zero 💚',
+      ],
       smsText: `Teste de notificação ${unitCode}: ${text}`,
       sectorLabel: `${unitCode} - TESTE`,
       valueLabel: '0',

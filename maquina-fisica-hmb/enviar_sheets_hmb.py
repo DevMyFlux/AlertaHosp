@@ -14,7 +14,7 @@ integração:
     como texto contra o que já está na linha 2 (o alerta_hmb.py garante o
     formato "YYYY-MM-DD HH:MM:SS", que ordena cronologicamente).
 
-Não dispara alerta nem fala com o backend Vercel — isso é responsabilidade
+Não dispara alerta nem fala com o backend (Cloud Run) — isso é responsabilidade
 do Apps Script (gatilho de 15 min -> /api/cron-check?hospital=hmb). Este
 script só alimenta a planilha de telemetria.
 """
